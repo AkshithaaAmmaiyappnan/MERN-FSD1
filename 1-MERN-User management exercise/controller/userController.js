@@ -1,6 +1,5 @@
 
 const mongoose = require("mongoose");
-
 const {
     addUser,
     getAllUsers,
@@ -8,8 +7,6 @@ const {
     updateUser,
     deleteUser
 } = require("../service/userServices");
-
-// 1. Add User
 const createUser = async (req, res, next) => {
     try {
         const user = await addUser(req.body);
@@ -23,8 +20,6 @@ const createUser = async (req, res, next) => {
         next(error);
     }
 };
-
-// 2. Get All Users
 const fetchAllUsers = async (req, res, next) => {
     try {
         const users = await getAllUsers();
@@ -38,8 +33,6 @@ const fetchAllUsers = async (req, res, next) => {
         next(error);
     }
 };
-
-// 3. Get A User
 const fetchUser = async (req, res, next) => {
     try {
         const { id } = req.params;
@@ -68,8 +61,6 @@ const fetchUser = async (req, res, next) => {
         next(error);
     }
 };
-
-// 4. Update User
 const editUser = async (req, res, next) => {
     try {
         const { id } = req.params;
@@ -125,8 +116,6 @@ const editUser = async (req, res, next) => {
         next(error);
     }
 };
-
-// 5. Delete User
 const removeUser = async (req, res, next) => {
     try {
         const { id } = req.params;
@@ -155,7 +144,6 @@ const removeUser = async (req, res, next) => {
         next(error);
     }
 };
-
 module.exports = {
     createUser,
     fetchAllUsers,

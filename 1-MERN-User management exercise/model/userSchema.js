@@ -56,8 +56,6 @@ const userSchema = new mongoose.Schema(
         timestamps: true
     }
 );
-
-// Hash password before saving
 userSchema.pre("save", async function () {
     if (!this.isModified("password")) {
         return;
@@ -65,8 +63,6 @@ userSchema.pre("save", async function () {
 
     this.password = await bcrypt.hash(this.password, 10);
 });
-
-// Never expose password in JSON responses
 userSchema.set("toJSON", {
     transform: function (doc, ret) {
         delete ret.password;
