@@ -19,8 +19,17 @@ const protect = async (req, res, next) => {
         req.user = user;
         next();
     } catch (error) {
-        return res.status(401).json({ message: "Not authorized, token failed" });
+        next(error);
     }
 };
 
-module.exports = { protect };
+const authorizeRoles = (...roles) => {
+    return (req, res, next) => {
+        if (!roles.includes(req.user.role)) {
+            return res.status(403).json({ message: "Access denied" });
+        }
+        next();
+    };
+};
+
+module.exports = { protect, authorizeRoles };
