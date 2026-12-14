@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ override: true });
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const connectDB = require("./config/db");
@@ -7,7 +7,6 @@ const userRoute = require("./routes/userRoute");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
-
 app.use(express.json());
 app.use(cookieParser());
 
@@ -24,8 +23,15 @@ app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
 
-connectDB();
+const startServer = async () => {
+    try {
+        await connectDB();
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+    }
+};
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+startServer();
