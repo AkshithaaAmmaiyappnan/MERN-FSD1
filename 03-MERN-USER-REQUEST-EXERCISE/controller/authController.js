@@ -2,12 +2,18 @@
 const { registerUser, loginUser } = require("../service/authServices");
 const generateToken = require("../utils/generateToken");
 
+const getSafeUser = (user) => {
+    const safeUser = user.toObject ? user.toObject() : { ...user };
+    delete safeUser.password;
+    return safeUser;
+};
+
 const register = async (req, res, next) => {
     try {
         const user = await registerUser(req.body);
         res.status(201).json({
             message: "User registered successfully",
-            user
+            user: getSafeUser(user)
         });
     } catch (error) {
         next(error);
@@ -45,7 +51,7 @@ const logout = (req, res) => {
 };
 
 const getMe = (req, res) => {
-    res.status(200).json({ user: req.user });
+    res.status(200).json({ user: getSafeUser(req.user) });
 };
 
 module.exports = { register, login, logout, getMe };
