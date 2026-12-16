@@ -1,5 +1,6 @@
 
 import { Navigate, Route, Routes } from "react-router";
+import "./App.css";
 import { useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicOnlyRoute from "./components/PublicOnlyRoute";

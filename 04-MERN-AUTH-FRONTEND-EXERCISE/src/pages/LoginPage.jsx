@@ -46,24 +46,63 @@ const LoginPage = () => {
     };
 
     return (
-        <div>
-            <h2>Login</h2>
-            {location.state?.message && (
-                <p style={{ color: "green" }}>{location.state.message}</p>
-            )}
-            {authMessage && (
-                <p style={{ color: "red" }}>{authMessage}</p>
-            )}
-            <form onSubmit={handleSubmit}>
-                <input name="email" type="email" placeholder="Email" value={formData.email} onChange={handleChange} required />
-                <input name="password" type="password" placeholder="Password" value={formData.password} onChange={handleChange} required />
-                {error && <p style={{ color: "red" }}>{error}</p>}
-                <button type="submit" disabled={loading}>
-                    {loading ? "Please wait..." : "Login"}
-                </button>
-            </form>
-            <p>Don't have an account? <Link to="/register">Register</Link></p>
-        </div>
+        <main className="auth-page">
+            <section className="auth-card">
+                <div className="auth-header">
+                    <span className="auth-label">WELCOME BACK</span>
+                    <h1>Login to Your Account</h1>
+                    <p>Enter your details to continue.</p>
+                </div>
+
+                {location.state?.message && (
+                    <p className="auth-success">{location.state.message}</p>
+                )}
+
+                {authMessage && (
+                    <p className="auth-error">{authMessage}</p>
+                )}
+
+                <form className="auth-form" onSubmit={handleSubmit}>
+                    <div className="auth-field">
+                        <label htmlFor="email">Email Address</label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            placeholder="Enter your email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+
+                    <div className="auth-field">
+                        <label htmlFor="password">Password</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            placeholder="Enter your password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+
+                    {error && (
+                        <p className="auth-error" role="alert">{error}</p>
+                    )}
+
+                    <button type="submit" disabled={loading}>
+                        {loading ? "Please wait..." : "Login"}
+                    </button>
+                </form>
+
+                <p className="auth-switch">
+                    Don't have an account? <Link to="/register">Register</Link>
+                </p>
+            </section>
+        </main>
     );
 };
 

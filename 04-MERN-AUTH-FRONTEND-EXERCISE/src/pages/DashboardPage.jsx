@@ -8,10 +8,15 @@ const DashboardPage = () => {
     const navigate = useNavigate();
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
 
     const handleLogout = async () => {
-        await logout();
-        navigate("/login", { replace: true });
+        setLoggingOut(true);
+        try {
+            await logout();
+        } finally {
+            navigate("/login", { replace: true });
+        }
     };
 
     const handleReloadProfile = async () => {
@@ -33,22 +38,67 @@ const DashboardPage = () => {
     };
 
     return (
-        <div>
-            <h1>{user?.role === "ADMIN" ? "Admin Dashboard" : "Customer Dashboard"}</h1>
-            <h2>Welcome, {user?.name}!</h2>
-            <p><strong>Name:</strong> {user?.name}</p>
-            <p><strong>Email:</strong> {user?.email}</p>
-            <p><strong>Age:</strong> {user?.age}</p>
-            <p><strong>Role:</strong> {user?.role}</p>
+        <main className="dashboard-page">
+            <section className="dashboard-card">
+                <div className="dashboard-header">
+                    <div>
+                        <span className="dashboard-label">ACCOUNT OVERVIEW</span>
+                        <h1>{user?.role === "ADMIN" ? "Admin Dashboard" : "Customer Dashboard"}</h1>
+                        <p>Welcome back, {user?.name}!</p>
+                    </div>
+                    <div className="profile-avatar">
+                        {user?.name?.charAt(0).toUpperCase()}
+                    </div>
+                </div>
 
-            {message && <p>{message}</p>}
+                <div className="profile-section">
+                    <h2>Profile Information</h2>
 
-            <button onClick={handleReloadProfile} disabled={loading}>
-                {loading ? "Please wait..." : "Reload Profile"}
-            </button>
+                    <div className="profile-details">
+                        <div className="profile-item">
+                            <span>Full Name</span>
+                            <strong>{user?.name}</strong>
+                        </div>
+                        <div className="profile-item">
+                            <span>Email Address</span>
+                            <strong>{user?.email}</strong>
+                        </div>
+                        <div className="profile-item">
+                            <span>Age</span>
+                            <strong>{user?.age}</strong>
+                        </div>
+                        <div className="profile-item">
+                            <span>Account Role</span>
+                            <strong className="role-badge">{user?.role}</strong>
+                        </div>
+                    </div>
+                </div>
 
-            <button onClick={handleLogout}>Logout</button>
-        </div>
+                {message && (
+                    <p className="dashboard-message" role="status">{message}</p>
+                )}
+
+                <div className="dashboard-actions">
+                    <button
+                        className="refresh-button"
+                        onClick={handleReloadProfile}
+                        disabled={loading || loggingOut}
+                    >
+                        {loading ? "Refreshing..." : "Reload Profile"}
+                    </button>
+
+                    <button
+                        className="logout-button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                    >
+                        {loggingOut ? "Logging out..." : "Logout"}
+                    </button>
+                </div>
+
+                <p className="dashboard-footer">Your account information is securely protected.</p>
+            </section>
+        </main>
     );
 };
 
