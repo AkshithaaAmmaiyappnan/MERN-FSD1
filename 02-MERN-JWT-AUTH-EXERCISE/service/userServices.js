@@ -1,40 +1,80 @@
+
+const mongoose = require("mongoose");
 const User = require("../model/userSchema");
 
-const getAllUsers = async () => {
-    return await User.find().select("-password");
+const createError = (message, statusCode) => {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
 };
 
-const updateUserRole = async (userId, role) => {
-    if (!["USER", "ADMIN"].includes(role)) {
-        const error = new Error("Invalid role");
-        error.statusCode = 400;
-        throw error;
+const validateId = (userId) => {
+    if (!mongoose.isValidObjectId(userId)) {
+        throw createError("Invalid user id", 400);
+    }
+};
+
+// GET ALL USERS
+const getAllUsers = async () => {
+    return User.find();
+};
+
+// GET SINGLE USER
+const getUserById = async (userId) => {
+    validateId(userId);
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+        throw createError("User not found", 404);
+    }
+
+    return user;
+};
+
+// UPDATE USER
+const updateUser = async (userId, updates) => {
+    validateId(userId);
+
+    if (!updates || Object.keys(updates).length === 0) {
+        throw createError("No fields provided to update", 400);
     }
 
     const user = await User.findById(userId);
 
     if (!user) {
-        const error = new Error("User not found");
-        error.statusCode = 404;
-        throw error;
+        throw createError("User not found", 404);
     }
 
-    user.role = role;
-    await user.save();
+    const allowedFields = ["name", "email", "password", "age", "role"];
 
+    for (const field of Object.keys(updates)) {
+        if (!allowedFields.includes(field)) {
+            throw createError("Invalid field to update", 400);
+        }
+        user[field] = updates[field];
+    }
+
+    await user.save();
     return user;
 };
 
+// DELETE USER
 const deleteUser = async (userId) => {
+    validateId(userId);
+
     const user = await User.findByIdAndDelete(userId);
 
     if (!user) {
-        const error = new Error("User not found");
-        error.statusCode = 404;
-        throw error;
+        throw createError("User not found", 404);
     }
 
     return user;
 };
 
-module.exports = { getAllUsers, updateUserRole, deleteUser };
+module.exports = {
+    getAllUsers,
+    getUserById,
+    updateUser,
+    deleteUser
+};

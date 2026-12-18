@@ -1,20 +1,38 @@
+
 require("dotenv").config();
 const mongoose = require("mongoose");
 const User = require("../model/userSchema");
-const connectDB = require("../config/db");
+
+const REQUIRED_VARS = [
+    "MONGO_URI",
+    "ADMIN_NAME",
+    "ADMIN_EMAIL",
+    "ADMIN_PASSWORD",
+    "ADMIN_AGE"
+];
 
 const createAdmin = async () => {
+    const missing = REQUIRED_VARS.filter(key => !process.env[key]);
+
+    if (missing.length > 0) {
+        console.error("Missing environment variables: " + missing.join(", "));
+        process.exit(1);
+    }
+
     try {
-        await connectDB();
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log("Connected to MongoDB");
 
         const existingAdmin = await User.findOne({ role: "ADMIN" });
 
         if (existingAdmin) {
-            console.log("Admin already exists");
-            return;
+            console.log("An ADMIN already exists: " + existingAdmin.email);
+            console.log("No new admin was created.");
+            await mongoose.disconnect();
+            process.exit(0);
         }
 
-        const admin = await User.create({
+        const admin = new User({
             name: process.env.ADMIN_NAME,
             email: process.env.ADMIN_EMAIL,
             password: process.env.ADMIN_PASSWORD,
@@ -22,11 +40,27 @@ const createAdmin = async () => {
             role: "ADMIN"
         });
 
-        console.log("Admin created successfully:", admin.email);
+        await admin.save();
+
+        console.log("Admin created successfully: " + admin.email);
+
+        await mongoose.disconnect();
+        process.exit(0);
+
     } catch (error) {
-        console.log("Admin creation failed:", error.message);
-    } finally {
-        await mongoose.connection.close();
+        if (error.code === 11000) {
+            console.error("This email already exists. Check ADMIN_EMAIL.");
+        } else if (error.name === "ValidationError") {
+            console.error("Validation failed:");
+            Object.values(error.errors).forEach(error => {
+                console.error(" - " + error.message);
+            });
+        } else {
+            console.error("Failed to create admin: " + error.message);
+        }
+
+        await mongoose.disconnect();
+        process.exit(1);
     }
 };
 

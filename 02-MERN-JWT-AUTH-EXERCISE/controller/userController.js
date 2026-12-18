@@ -1,47 +1,82 @@
-const { getUserById } = require("../service/authServices");
-const { getAllUsers, updateUserRole, deleteUser } = require("../service/userServices");
 
-const getProfile = async (req, res, next) => {
-    try {
-        const user = await getUserById(req.user._id);
-        res.status(200).json({
-            message: "Profile fetched successfully",
-            user
-        });
-    } catch (error) {
-        next(error);
-    }
-};
+const {
+    getAllUsers,
+    getUserById,
+    updateUser,
+    deleteUser
+} = require("../service/userServices");
 
 const getUsers = async (req, res, next) => {
     try {
         const users = await getAllUsers();
-        res.status(200).json({ users });
-    } catch (error) {
-        next(error);
-    }
-};
 
-const changeUserRole = async (req, res, next) => {
-    try {
-        const { role } = req.body;
-        const user = await updateUserRole(req.params.id, role);
         res.status(200).json({
-            message: "User role updated successfully",
-            user
+            success: true,
+            message: "Users fetched successfully",
+            count: users.length,
+            data: users
         });
     } catch (error) {
         next(error);
     }
 };
 
-const removeUser = async (req, res, next) => {
+// GET SINGLE USER
+const getUser = async (req, res, next) => {
     try {
-        await deleteUser(req.params.id);
-        res.status(200).json({ message: "User deleted successfully" });
+        const user = await getUserById(req.params.id);
+
+        res.status(200).json({
+            success: true,
+            message: "User fetched successfully",
+            data: user
+        });
     } catch (error) {
         next(error);
     }
 };
 
-module.exports = { getProfile, getUsers, changeUserRole, removeUser };
+// UPDATE USER
+const updateUserController = async (req, res, next) => {
+    try {
+        if (
+            Object.prototype.hasOwnProperty.call(req.body || {}, "role") &&
+            req.user.role !== "ADMIN"
+        ) {
+            const error = new Error("Only ADMIN can change a role");
+            error.statusCode = 403;
+            throw error;
+        }
+
+        const user = await updateUser(req.params.id, req.body);
+
+        res.status(200).json({
+            success: true,
+            message: "User updated successfully",
+            data: user
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// DELETE USER
+const removeUser = async (req, res, next) => {
+    try {
+        await deleteUser(req.params.id);
+
+        res.status(200).json({
+            success: true,
+            message: "User deleted successfully"
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+module.exports = {
+    getUsers,
+    getUser,
+    updateUserController,
+    removeUser
+};

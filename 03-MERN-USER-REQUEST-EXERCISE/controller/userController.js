@@ -8,6 +8,7 @@ const {
     deleteUser
 } = require("../service/userServices");
 
+// GET OWN PROFILE
 const getProfile = async (req, res, next) => {
     try {
         const user = await getAuthUserById(req.user._id);
@@ -20,6 +21,7 @@ const getProfile = async (req, res, next) => {
     }
 };
 
+// GET ALL USERS
 const getUsers = async (req, res, next) => {
     try {
         const users = await getAllUsers();
@@ -29,6 +31,7 @@ const getUsers = async (req, res, next) => {
     }
 };
 
+// GET SINGLE USER
 const getUser = async (req, res, next) => {
     try {
         const user = await getUserById(req.params.id);
@@ -38,6 +41,7 @@ const getUser = async (req, res, next) => {
     }
 };
 
+// GET USER LOAN REQUESTS
 const getUserLoanRequests = async (req, res, next) => {
     try {
         const requests = await getUserRequests(req.params.id);
@@ -47,6 +51,7 @@ const getUserLoanRequests = async (req, res, next) => {
     }
 };
 
+// CHANGE USER ROLE
 const changeUserRole = async (req, res, next) => {
     try {
         const { role } = req.body;
@@ -60,10 +65,15 @@ const changeUserRole = async (req, res, next) => {
     }
 };
 
+// DELETE USER
 const removeUser = async (req, res, next) => {
     try {
-        await deleteUser(req.params.id);
-        res.status(200).json({ message: "User deleted successfully" });
+        const result = await deleteUser(req.params.id);
+
+        res.status(200).json({
+            message: "User deleted successfully",
+            deletedRequests: result.deletedRequests
+        });
     } catch (error) {
         next(error);
     }
